@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronaldo, video editor</title>
+<meta name="description" content="Video editing and motion design for YouTube channels. Long-form edits, motion graphics, B-roll and sound design by Ronaldo.">
+<meta property="og:title" content="Ronaldo, video editor">
+<meta property="og:description" content="Video editing and motion design for YouTube channels.">
+<meta property="og:image" content="img/patrick-boyle.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the page is a screening room lit like the portrait (black + tungsten amber).
+   The top bar is a timeline: scrolling moves a playhead across the total runtime of the work. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0a08;
+  --surface: #161310;
+  --surface-2: #211b15;
+  --line: #322a22;
+  --text: #f1eadf;
+  --muted: #a69b8d;
+  --accent: #f5a43c;
+  --accent-ink: #1a1206;
+  --font-display: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --wrap: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, video { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 118%; text-wrap: balance; margin: 0; line-height: 1.04; }
+h2 { font-size: clamp(30px, 4.4vw, 52px); font-weight: 800; letter-spacing: -0.015em; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; }
+.lede { color: var(--muted); max-width: 58ch; }
+
+/* ---------- Top bar / timeline ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-in { display: flex; align-items: center; gap: 20px; height: 58px; }
+.brand { font-family: var(--font-display); font-stretch: 122%; font-weight: 800; font-size: 17px; letter-spacing: 0.02em; text-decoration: none; text-transform: uppercase; }
+.brand span { color: var(--accent); }
+.nav { display: flex; gap: 4px; margin-left: auto; }
+.nav a { text-decoration: none; font-size: 15px; color: var(--muted); padding: 8px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+.nav a:hover, .nav a.on { color: var(--text); background: var(--surface-2); }
+.tc { font-size: 13px; color: var(--muted); min-width: 11ch; text-align: right; }
+.tc b { color: var(--accent); font-weight: 500; }
+.ruler { position: relative; height: 3px; background: transparent; }
+.ruler i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); }
+.ruler i::after { content: ""; position: absolute; right: -1px; top: -4px; width: 2px; height: 11px; background: var(--accent); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 20px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); text-decoration: none; font-weight: 600; font-size: 16px;
+  transition: transform .15s, background .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: #ffb85a; border-color: #ffb85a; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Hero ---------- */
+.hero { padding: clamp(36px, 6vw, 72px) 0 clamp(40px, 6vw, 72px); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.hero h1 { font-size: clamp(38px, 5.6vw, 72px); font-weight: 900; letter-spacing: -0.02em; margin: 18px 0 22px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lede { font-size: 19px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.monitor { position: relative; border-radius: var(--radius); overflow: hidden; background: #000; border: 1px solid var(--line); aspect-ratio: 16 / 9; box-shadow: 0 30px 80px -30px rgba(245, 164, 60, .28); }
+.monitor video, .monitor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.monitor .segs { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+.monitor .segs button { flex: 1; height: 16px; padding: 6px 0; background: none; border: 0; }
+.monitor .segs button span { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+.monitor .segs button i { display: block; height: 100%; width: 0; background: var(--accent); }
+.monitor .segs button.done i { width: 100%; }
+.monitor .cap {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 40px 14px 14px; background: linear-gradient(transparent, rgba(0,0,0,.82));
+}
+.monitor .cap-t { font-size: 15px; font-weight: 600; }
+.monitor .cap-t small { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.monitor .btn { padding: 9px 14px; font-size: 14px; }
+
+/* ---------- Sections ---------- */
+section { padding: clamp(48px, 7vw, 96px) 0; border-top: 1px solid var(--line); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+.sec-head h2 { margin-top: 10px; }
+
+/* ---------- Work ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; transition: all .15s; }
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.chip .n { font-family: var(--font-mono); font-size: 12px; opacity: .7; margin-left: 4px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 30px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+.card:hover { border-color: #5a4a36; transform: translateY(-3px); }
+.card[hidden] { display: none; }
+.media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000; overflow: hidden; }
+.media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.media video { opacity: 0; transition: opacity .25s; }
+.media.playing video { opacity: 1; }
+.media .time { position: absolute; right: 10px; bottom: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(0,0,0,.78); font-size: 12px; z-index: 2; }
+.media .kind { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 4px; background: rgba(0,0,0,.78); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; z-index: 2; }
+.media .kind.client { background: var(--accent); color: var(--accent-ink); }
+.media .play {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 2;
+  border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; transform: scale(.86); opacity: .0; transition: transform .2s, opacity .2s;
+}
+.media .play svg { width: 22px; height: 22px; margin-left: 3px; }
+.media:hover .play, .media:focus-visible .play { transform: scale(1); opacity: 1; }
+@media (hover: none) { .media .play { opacity: 1; transform: scale(.8); } }
+.card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.card-body .eyebrow { font-size: 12px; }
+.card-body h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.card-body p { color: var(--muted); font-size: 16px; }
+.roles { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; }
+.roles li { font-size: 13px; padding: 3px 9px; border-radius: 4px; background: var(--surface-2); color: var(--text); }
+
+.card.soon { border-style: dashed; background: transparent; justify-content: center; min-height: 220px; }
+.card.soon:hover { transform: none; border-color: var(--line); }
+.card.soon .card-body { justify-content: center; flex: 0 1 auto; }
+.rec { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.rec::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: blink 1.6s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+.note { margin-top: 26px; font-size: 14px; color: var(--muted); max-width: 80ch; }
+
+/* ---------- About ---------- */
+.about-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.portrait { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 5; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.about-text { display: flex; flex-direction: column; gap: 18px; }
+.about-text h2 { margin: 10px 0 6px; }
+.about-text p { max-width: 62ch; color: #d9d0c3; }
+.skills { margin-top: 14px; border-top: 1px solid var(--line); }
+.skill { border-bottom: 1px solid var(--line); }
+.skill button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 2px; background: none; border: 0; text-align: left; font-family: var(--font-display); font-stretch: 112%; font-weight: 700; font-size: 19px; }
+.skill button .n { font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-right: 14px; font-weight: 400; }
+.skill button .x { width: 14px; height: 14px; position: relative; flex: none; }
+.skill button .x::before, .skill button .x::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--muted); transition: transform .2s; }
+.skill button .x::after { transform: rotate(90deg); }
+.skill button[aria-expanded="true"] .x::after { transform: rotate(0); }
+.skill .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s; }
+.skill .panel > div { overflow: hidden; }
+.skill .panel p { padding: 0 2px 18px 40px; color: var(--muted); font-size: 16px; }
+.skill button[aria-expanded="true"] + .panel { grid-template-rows: 1fr; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; }
+.tools span { font-family: var(--font-mono); font-size: 13px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+.tools b { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--accent); text-transform: uppercase; letter-spacing: .12em; margin-right: 6px; }
+
+/* ---------- Process ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); list-style: none; padding: 0; margin: 0; }
+.steps li { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.steps .n { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.steps h3 { font-size: 21px; font-weight: 800; }
+.steps p { color: var(--muted); font-size: 16px; }
+
+/* ---------- Contact ---------- */
+.contact { text-align: left; }
+.contact h2 { font-size: clamp(34px, 6vw, 76px); font-weight: 900; letter-spacing: -0.02em; margin: 12px 0 18px; max-width: 16ch; }
+.contact-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 34px; max-width: 860px; }
+.cc { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 14px; }
+.cc[hidden] { display: none; }
+.cc .label { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.cc .label svg { width: 18px; height: 18px; }
+.cc .val { font-family: var(--font-display); font-stretch: 100%; font-weight: 700; font-size: clamp(18px, 2.2vw, 22px); overflow-wrap: anywhere; }
+.cc .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.cc .btn { padding: 10px 14px; font-size: 15px; }
+.cc small { color: var(--muted); font-size: 14px; }
+
+footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+/* ---------- Theater (dialog) ---------- */
+dialog.theater {
+  width: min(1120px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); overflow: auto;
+}
+dialog.theater::backdrop { background: rgba(4, 3, 2, .88); backdrop-filter: blur(6px); }
+.th-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 18px; }
+.th-top .mono { font-size: 13px; color: var(--muted); }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); }
+.icon-btn:hover { border-color: var(--muted); }
+.icon-btn svg { width: 16px; height: 16px; }
+.th-video { background: #000; aspect-ratio: 16 / 9; width: 100%; }
+.th-video video { width: 100%; height: 100%; }
+.th-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; padding: 20px 22px 24px; align-items: start; }
+.th-info h3 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; margin: 6px 0 10px; }
+.th-info p { color: var(--muted); max-width: 64ch; font-size: 16px; }
+.th-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.th-nav .btn { padding: 10px 14px; font-size: 14px; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); padding: 11px 18px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .hero-grid, .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .grid, .steps { grid-template-columns: minmax(0, 1fr); }
+  .portrait { max-width: 340px; aspect-ratio: 1 / 1; }
+  .th-info { grid-template-columns: minmax(0, 1fr); }
+  .th-nav { justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .nav a:not(.keep) { display: none; }
+  .tc { display: none; }
+  body { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top">Ronaldo<span>.</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
+      <a href="#contact" class="keep">Contact</a>
+    </nav>
+    <div class="tc mono" aria-hidden="true" title="Your position on this page, measured in the total runtime of the work"><b id="tcNow">00:00:00:00</b></div>
+  </div>
+  <div class="ruler" aria-hidden="true"><i id="playhead"></i></div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Video editor &amp; motion designer · Brazil, GMT−3</p>
+        <h1>Video editing and motion design for <em>YouTube channels</em>.</h1>
+        <p class="lede">I'm Ronaldo. You send raw footage and a script. I send back a finished video: the cut, motion graphics, B-roll, music and sound design.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#work">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>
+            Watch the work
+          </a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+
+      <div class="monitor" id="monitor">
+        <img id="monImg" alt="">
+        <video id="monVid" muted playsinline preload="metadata" aria-label="Preview of the selected work"></video>
+        <div class="segs" id="monSegs" role="group" aria-label="Choose preview"></div>
+        <div class="cap">
+          <div class="cap-t"><small id="monKind"></small><span id="monTitle"></span></div>
+          <button class="btn primary" id="monOpen" type="button">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>
+            Play full video
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2>Pick a video and press play.</h2>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter the work"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="note">The Eleanor Neale, Patrick Boyle and Money &amp; Macro videos are unofficial re-edits I made to show how I would treat each channel's video. The original footage and voice belong to each creator. I am not affiliated with these channels and the specs are not monetized.</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="portrait"><img src="img/ronaldo.jpg" alt="Portrait of Ronaldo" loading="lazy" width="900" height="900"></div>
+      <div class="about-text">
+        <div>
+          <p class="eyebrow">About</p>
+          <h2>Hi, I'm Ronaldo.</h2>
+        </div>
+        <p>I'm a video editor and motion designer from Brazil. I have spent the last two years editing videos for English-speaking audiences: first ads and sales videos, now long-form YouTube in finance, documentary and true crime.</p>
+        <p>I handle post-production from start to finish, so you don't need a separate editor, animator and sound designer. Each video gets its own visual style, built to match the channel and the story.</p>
+
+        <div class="skills" id="skills">
+          <div class="skill">
+            <button type="button" aria-expanded="true" aria-controls="sk1" id="sk1b"><span><span class="n">01</span>Editing and pacing</span><span class="x"></span></button>
+            <div class="panel" id="sk1" role="region" aria-labelledby="sk1b"><div><p>Tight cuts with no dead air, punch-ins, and a new visual beat whenever attention could drop. The opening minutes get the most work, because that is where viewers decide to stay.</p></div></div>
+          </div>
+          <div class="skill">
+            <button type="button" aria-expanded="false" aria-controls="sk2" id="sk2b"><span><span class="n">02</span>Motion graphics</span><span class="x"></span></button>
+            <div class="panel" id="sk2" role="region" aria-labelledby="sk2b"><div><p>Kinetic text, maps, charts, number counters, paper collage and 3D scenes. Full-screen animation for the key moments, lighter touches in between.</p></div></div>
+          </div>
+          <div class="skill">
+            <button type="button" aria-expanded="false" aria-controls="sk3" id="sk3b"><span><span class="n">03</span>Sound design and music</span><span class="x"></span></button>
+            <div class="panel" id="sk3" role="region" aria-labelledby="sk3b"><div><p>Licensed music that follows the story, real recorded sound effects matched to what happens on screen, and a clean voice mix.</p></div></div>
+          </div>
+          <div class="skill">
+            <button type="button" aria-expanded="false" aria-controls="sk4" id="sk4b"><span><span class="n">04</span>B-roll and AI reenactments</span><span class="x"></span></button>
+            <div class="panel" id="sk4" role="region" aria-labelledby="sk4b"><div><p>When stock footage doesn't exist for a scene, I generate it: historical moments, reenactments and product shots, always labeled when the context calls for it.</p></div></div>
+          </div>
+        </div>
+
+        <div class="tools"><b>Tools</b><span>DaVinci Resolve</span><span>After Effects</span><span>Blender</span><span>AI video tools</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Process</p>
+          <h2>How we work together.</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="n">STEP 01</span><h3>You send the material</h3><p>Raw footage, the script or voiceover, and a video whose style you like. A shared folder is enough.</p></li>
+        <li><span class="n">STEP 02</span><h3>I send a first cut</h3><p>A complete version with motion graphics, music and sound, so you can judge the real result and not a rough draft.</p></li>
+        <li><span class="n">STEP 03</span><h3>We refine and deliver</h3><p>You leave comments, I make the changes, and you receive the final file ready to upload.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2>Have a video that needs an editor?</h2>
+      <p class="lede">Tell me about your channel and send a link to a recent video. Messages in English or Portuguese are welcome.</p>
+
+      <div class="contact-cards">
+        <div class="cc" id="ccEmail">
+          <div class="label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            Email
+          </div>
+          <div class="val" id="emailVal"></div>
+          <div class="acts">
+            <a class="btn primary" id="emailLink" href="#">Write an email</a>
+            <button class="btn" type="button" id="emailCopy">Copy address</button>
+          </div>
+          <small>The best way to reach me.</small>
+        </div>
+
+        <div class="cc" id="ccDiscord" hidden>
+          <div class="label">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1a15.6 15.6 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.700 9.600 1 13.500 1.300 17.300a17 17 0 0 0 5.200 2.600l1.100-1.700a11 11 0 0 1-1.700-.8l.4-.3a12.200 12.200 0 0 0 11.400 0l.4.3c-.5.3-1.100.6-1.700.8l1.100 1.700a17 17 0 0 0 5.200-2.600c.4-4.400-.700-8.200-3.100-11.700ZM8.700 14.900c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.900.9 1.800 2c0 1.100-.8 2-1.800 2Zm6.600 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.900.9 1.800 2c0 1.100-.8 2-1.800 2Z"/></svg>
+            Discord
+          </div>
+          <div class="val" id="discordVal"></div>
+          <div class="acts">
+            <button class="btn primary" type="button" id="discordCopy">Copy username</button>
+            <a class="btn" href="https://discord.com/app" target="_blank" rel="noopener">Open Discord</a>
+          </div>
+          <small>Add me as a friend and send a message.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Ronaldo. Video editing and motion design.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<dialog class="theater" id="theater" aria-labelledby="thTitle">
+  <div class="th-top">
+    <span class="mono" id="thCount"></span>
+    <button class="icon-btn" type="button" id="thClose" aria-label="Close video">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+  <div class="th-video"><video id="thVideo" controls playsinline preload="none"></video></div>
+  <div class="th-info">
+    <div>
+      <p class="eyebrow" id="thKind"></p>
+      <h3 id="thTitle"></h3>
+      <p id="thDesc"></p>
+      <ul class="roles" id="thRoles" style="margin-top:14px"></ul>
+    </div>
+    <div class="th-nav">
+      <button class="btn" type="button" id="thPrev">← Previous</button>
+      <button class="btn" type="button" id="thNext">Next →</button>
+      <button class="btn" type="button" id="thLink">Copy link to this video</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   EDIT HERE
+   Contacts: leave a value empty ("") to hide that card.
+   Work: to add a video, copy one block, put the files in /videos, /img
+   and /previews with the same id as file name, and fill in the fields.
+   ===================================================================== */
+const CONTACT = {
+  email: "rhonaldo202@gmail.com",
+  discord: "ronaldo1964" // your Discord username
+};
+
+const WORK = [
+  {
+    id: "eleanor-neale",
+    title: "Eleanor Neale",
+    kind: "youtube", niche: "True crime",
+    seconds: 243,
+    desc: "A true crime case told on an evidence board: textured paper, typewriter captions, route maps and labeled reenactment scenes that cover what the camera never filmed.",
+    roles: ["Editing", "Motion graphics", "Reenactments", "Sound design"]
+  },
+  {
+    id: "patrick-boyle",
+    title: "Patrick Boyle",
+    kind: "youtube", niche: "Finance",
+    seconds: 235,
+    desc: "Warren Buffett's coin-flip argument in black and gold: 3D scenes, rolling number counters, struck-through text and period B-roll around the presenter.",
+    roles: ["Editing", "3D motion graphics", "B-roll", "Sound design"]
+  },
+  {
+    id: "lvt-money-macro",
+    title: "Money & Macro",
+    kind: "youtube", niche: "Economics",
+    seconds: 173,
+    desc: "The opening of an economics explainer rebuilt with paper-collage animation, miniature city models and labeled data callouts for every claim.",
+    roles: ["Editing", "Collage animation", "AI B-roll", "Sound design"]
+  },
+  {
+    id: "aioperon-vsl",
+    title: "AiOperon sales video",
+    kind: "sales", niche: "SaaS",
+    seconds: 410,
+    desc: "A full sales video for an AI operations company: product screens rebuilt as animated UI, B-roll, captions, music and sound design from first frame to last.",
+    roles: ["Editing", "UI animation", "B-roll", "Captions", "Sound design"]
+  }
+];
+
+// Shown as a dashed card at the end of the grid. Set to null to remove it.
+const IN_PRODUCTION = { text: "Documentary spec", sub: "In the edit now. It will show up here when it's done." };
+
+/* ===================================================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = matchMedia("(hover: hover)").matches;
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const KIND_NAMES = { youtube: "YouTube long-form", sales: "Sales video" };
+const PLAY_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.500v13l11-6.500z"/></svg>';
+
+/* ---------- Toast + clipboard ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copy(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    (document.querySelector("dialog[open]") || document.body).appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toast(msg);
+}
+
+/* ---------- Work grid ---------- */
+const grid = $("#grid");
+WORK.forEach((w, i) => {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.dataset.kind = w.kind;
+  el.innerHTML = `
+    <button class="media" type="button" aria-label="Play ${w.title}, ${mmss(w.seconds)}">
+      <img src="img/${w.id}.jpg" alt="" loading="lazy" width="1280" height="720">
+      <video muted loop playsinline preload="none" src="previews/${w.id}.mp4"></video>
+      <span class="time mono">${mmss(w.seconds)}</span>
+      <span class="play">${PLAY_SVG}</span>
+    </button>
+    <div class="card-body">
+      <p class="eyebrow">${w.niche} · ${KIND_NAMES[w.kind]}</p>
+      <h3>${w.title}</h3>
+      <p>${w.desc}</p>
+      <ul class="roles">${w.roles.map(r => `<li>${r}</li>`).join("")}</ul>
+    </div>`;
+  const media = $(".media", el), pv = $("video", el);
+  media.addEventListener("click", () => openTheater(i));
+  if (canHover && !reduceMotion) {
+    media.addEventListener("pointerenter", () => { pv.play().then(() => media.classList.add("playing")).catch(() => {}); });
+    media.addEventListener("pointerleave", () => { media.classList.remove("playing"); pv.pause(); pv.currentTime = 0; });
+  }
+  grid.appendChild(el);
+});
+if (IN_PRODUCTION) {
+  const el = document.createElement("article");
+  el.className = "card soon";
+  el.dataset.kind = "youtube";
+  el.innerHTML = `<div class="card-body"><span class="rec">In production</span><h3>${IN_PRODUCTION.text}</h3><p>${IN_PRODUCTION.sub}</p></div>`;
+  grid.appendChild(el);
+}
+
+/* ---------- Filter chips ---------- */
+const chips = $("#chips");
+const kinds = ["all", ...new Set(WORK.map(w => w.kind))];
+kinds.forEach(k => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip";
+  b.setAttribute("aria-pressed", k === "all");
+  const n = k === "all" ? WORK.length : WORK.filter(w => w.kind === k).length;
+  b.innerHTML = `${k === "all" ? "All" : KIND_NAMES[k]}<span class="n">${n}</span>`;
+  b.addEventListener("click", () => {
+    [...chips.children].forEach(c => c.setAttribute("aria-pressed", c === b));
+    [...grid.children].forEach(c => { c.hidden = !(k === "all" || c.dataset.kind === k); });
+  });
+  chips.appendChild(b);
+});
+
+/* ---------- Hero monitor: cycles through the previews ---------- */
+const mon = { i: 0, vid: $("#monVid"), img: $("#monImg"), segs: $("#monSegs") };
+WORK.forEach((w, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", `Preview ${w.title}`);
+  b.innerHTML = "<span><i></i></span>";
+  b.addEventListener("click", () => showPreview(i));
+  mon.segs.appendChild(b);
+});
+function showPreview(i) {
+  mon.i = (i + WORK.length) % WORK.length;
+  const w = WORK[mon.i];
+  $("#monKind").textContent = `${String(mon.i + 1).padStart(2, "0")} / ${String(WORK.length).padStart(2, "0")} · ${w.niche}`;
+  $("#monTitle").textContent = w.title;
+  mon.img.src = `img/${w.id}.jpg`;
+  [...mon.segs.children].forEach((s, n) => {
+    s.classList.toggle("done", n < mon.i);
+    $("i", s).style.width = n < mon.i ? "100%" : "0";
+  });
+  if (reduceMotion) { mon.vid.hidden = true; return; }
+  mon.vid.src = `previews/${w.id}.mp4`;
+  mon.vid.play().catch(() => {});
+}
+mon.vid.addEventListener("timeupdate", () => {
+  const seg = mon.segs.children[mon.i];
+  if (seg && mon.vid.duration) $("i", seg).style.width = (mon.vid.currentTime / mon.vid.duration * 100) + "%";
+});
+mon.vid.addEventListener("ended", () => showPreview(mon.i + 1));
+$("#monOpen").addEventListener("click", () => openTheater(mon.i));
+showPreview(0);
+
+/* ---------- Theater ---------- */
+const th = { el: $("#theater"), vid: $("#thVideo"), i: -1 };
+function openTheater(i, autoplay = true) {
+  th.i = (i + WORK.length) % WORK.length;
+  const w = WORK[th.i];
+  $("#thCount").textContent = `${String(th.i + 1).padStart(2, "0")} / ${String(WORK.length).padStart(2, "0")} · ${mmss(w.seconds)}`;
+  $("#thKind").textContent = `${w.niche} · ${KIND_NAMES[w.kind]}`;
+  $("#thTitle").textContent = w.title;
+  $("#thDesc").textContent = w.desc;
+  $("#thRoles").innerHTML = w.roles.map(r => `<li>${r}</li>`).join("");
+  th.vid.poster = `img/${w.id}.jpg`;
+  th.vid.src = `videos/${w.id}.mp4`;
+  if (!th.el.open) th.el.showModal();
+  mon.vid.pause();
+  history.replaceState(null, "", "#" + w.id);
+  if (autoplay) th.vid.play().catch(() => {});
+}
+function closeTheater() {
+  th.vid.pause();
+  th.vid.removeAttribute("src");
+  th.vid.load();
+  if (th.el.open) th.el.close();
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!reduceMotion) mon.vid.play().catch(() => {});
+}
+$("#thClose").addEventListener("click", closeTheater);
+$("#thPrev").addEventListener("click", () => openTheater(th.i - 1));
+$("#thNext").addEventListener("click", () => openTheater(th.i + 1));
+$("#thLink").addEventListener("click", () => copy(location.href.split("#")[0] + "#" + WORK[th.i].id, "Link copied"));
+th.el.addEventListener("click", e => { if (e.target === th.el) closeTheater(); });
+th.el.addEventListener("cancel", e => { e.preventDefault(); closeTheater(); });
+th.el.addEventListener("keydown", e => {
+  if (e.target === th.vid) return;
+  if (e.key === "ArrowRight") openTheater(th.i + 1);
+  if (e.key === "ArrowLeft") openTheater(th.i - 1);
+});
+// A link such as index.html#patrick-boyle opens straight on that video.
+function openFromHash() {
+  const i = WORK.findIndex(w => "#" + w.id === location.hash);
+  if (i >= 0) openTheater(i, false);
+}
+addEventListener("hashchange", openFromHash);
+openFromHash();
+
+/* ---------- Contact ---------- */
+if (CONTACT.email) {
+  $("#emailVal").textContent = CONTACT.email;
+  $("#emailLink").href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Video editing for my channel")}`;
+  $("#emailCopy").addEventListener("click", () => copy(CONTACT.email, "Email address copied"));
+} else { $("#ccEmail").hidden = true; }
+if (CONTACT.discord) {
+  $("#ccDiscord").hidden = false;
+  $("#discordVal").textContent = CONTACT.discord;
+  $("#discordCopy").addEventListener("click", () => copy(CONTACT.discord, "Discord username copied"));
+}
+
+/* ---------- Skills accordion ---------- */
+document.querySelectorAll("#skills .skill button").forEach(b => {
+  b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") === "true";
+    document.querySelectorAll("#skills .skill button").forEach(o => o.setAttribute("aria-expanded", "false"));
+    b.setAttribute("aria-expanded", String(!open));
+  });
+});
+
+/* ---------- Timeline: scroll position as timecode over the total runtime ---------- */
+const TOTAL = WORK.reduce((a, w) => a + w.seconds, 0), FPS = 24;
+function timecode(sec) {
+  const f = Math.floor(sec * FPS), p = n => String(n).padStart(2, "0");
+  return `${p(Math.floor(f / FPS / 3600))}:${p(Math.floor(f / FPS / 60) % 60)}:${p(Math.floor(f / FPS) % 60)}:${p(f % FPS)}`;
+}
+const navLinks = [...document.querySelectorAll(".nav a")];
+const sections = navLinks.map(a => $(a.getAttribute("href")));
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const k = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  $("#playhead").style.width = (k * 100) + "%";
+  $("#tcNow").textContent = timecode(k * TOTAL);
+  let cur = -1;
+  sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
+  navLinks.forEach((a, i) => a.classList.toggle("on", i === cur));
+}
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+onScroll();
+
+$("#year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

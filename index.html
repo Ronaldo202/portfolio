@@ -17,7 +17,6 @@
   --orange: #ff6a13;
   --ink: #1b0d06;
   --soft: #6b5a50;
-  --line: #e6dfda;
   --display: "Anton", "Arial Narrow", "Haettenschweiler", Impact, sans-serif;
   --body: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --gutter: clamp(18px, 4vw, 48px);
@@ -51,15 +50,13 @@ section { padding-top: clamp(56px, 7vw, 96px); }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .pitch { position: relative; z-index: 2; width: 54%; margin: auto 0; padding: 16px 0 56px; }
 .pitch h1 { font-size: clamp(54px, 7.6vw, 108px); }
-.pitch p { margin-top: 20px; font-size: clamp(18px, 1.7vw, 22px); font-weight: 600; line-height: 1.4; max-width: 30ch; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .me { position: absolute; z-index: 1; right: 0; bottom: 0; height: 88%; width: auto; max-width: none; }
 
 /* ---------- Work ---------- */
 #work { padding-top: clamp(36px, 4vw, 52px); }
 .long { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 3vw, 40px) clamp(16px, 2.4vw, 32px); margin-top: 28px; }
-.short { display: grid; grid-template-columns: 1fr repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); }
-.short .intro p { margin-top: 14px; color: var(--soft); max-width: 24ch; }
+.short { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 32px); margin-top: 28px; }
 .card { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
 .card .pic { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
 .short .pic { aspect-ratio: 9 / 16; }
@@ -71,18 +68,17 @@ section { padding-top: clamp(56px, 7vw, 96px); }
 .card:hover .go { transform: scale(1.14); }
 .card b { display: block; margin-top: 12px; font-size: 20px; font-weight: 800; line-height: 1.25; }
 .card small { display: block; font-size: 15px; color: var(--soft); }
-.note { margin-top: 30px; font-size: 14px; line-height: 1.55; color: var(--soft); max-width: 92ch; }
 
 /* ---------- About ---------- */
 .about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px clamp(28px, 6vw, 90px); }
-.about dl { border-top: 2px solid var(--ink); }
-.about dl div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.about dt { font-weight: 800; }
+.bio { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; max-width: 62ch; }
+.bio p + p { margin-top: 1em; }
 
 /* ---------- Contact ---------- */
 .contact { margin-top: clamp(64px, 8vw, 110px); background: var(--orange); padding: clamp(48px, 6vw, 84px) 0; }
-.contact .mail { display: inline-block; margin-top: 18px; font-size: clamp(21px, 3.4vw, 40px); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; text-underline-offset: 6px; text-decoration-thickness: 3px; }
-.contact .disc { margin-top: 20px; font-weight: 600; }
+.contact .ask { margin: 16px 0 28px; font-size: clamp(18px, 1.7vw, 22px); font-weight: 600; line-height: 1.4; }
+.contact .ways { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 24px; font-weight: 600; }
+.contact .ways a { text-underline-offset: 4px; }
 footer { padding: 24px 0 32px; font-size: 14px; color: var(--soft); }
 
 /* ---------- Player ---------- */
@@ -111,13 +107,9 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
   .pitch h1 { font-size: clamp(44px, 16.2vw, 104px); }
   .me { position: static; height: auto; width: min(100%, 420px); margin: 12px auto 0; }
   .long, .about { grid-template-columns: minmax(0, 1fr); }
-  .short { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .short .intro { grid-column: 1 / -1; margin-bottom: 8px; }
-  .short .intro p { max-width: none; }
   .short .card b { font-size: 16px; }
   .short .card small { font-size: 13px; }
   .short .go { width: 36px; height: 36px; left: 8px; bottom: 8px; }
-  .about dl div { grid-template-columns: minmax(0, 1fr); }
   dialog.tall[open] { display: block; }
   dialog.tall #thBox { height: auto; max-height: 58dvh; width: 100%; }
   .info { padding: 16px 18px 18px; }
@@ -135,14 +127,12 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
   <div class="wrap">
     <div class="top">
       <a class="name" href="#top">Ronaldo</a>
-      <nav aria-label="Sections"><a href="#work">Work</a><a href="#shorts">Shorts</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Sections"><a href="#work">Long-form</a><a href="#shorts">Shorts</a><a href="#contact">Contact</a></nav>
     </div>
     <div class="pitch">
       <h1>Documentary editor for YouTube</h1>
-      <p>Long-form, shorts and sales videos. Edit, motion and sound, all done by me.</p>
       <div class="acts">
         <a class="btn" href="#work">Watch my work</a>
-        <a class="btn line" data-mail href="#contact">Email me</a>
       </div>
     </div>
     <img class="me" src="img/ronaldo-cut-3.webp" alt="Portrait of Ronaldo" width="1200" height="1116">
@@ -152,44 +142,34 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
 <main>
   <section id="work">
     <div class="wrap">
-      <h2>Work</h2>
+      <h2>Long-form</h2>
       <div class="long" id="long"></div>
     </div>
   </section>
 
   <section id="shorts">
     <div class="wrap">
-      <div class="short" id="short">
-        <div class="intro">
-          <h2>Shorts</h2>
-          <p>Under a minute, with captions, 3D animation and sound design.</p>
-        </div>
-      </div>
-      <p class="note">Eleanor Neale, Patrick Boyle and Money &amp; Macro are unofficial re-edits I made on my own. I'm not affiliated with these channels, and the footage and voice belong to them. The shorts are my edits of Creative Commons (CC BY) videos, credited in each player.</p>
+      <h2>Shorts</h2>
+      <div class="short" id="short"></div>
     </div>
   </section>
 
   <section id="about">
     <div class="wrap about">
       <h2>About</h2>
-      <dl>
-        <div><dt>Who</dt><dd>Remote video editor and motion designer. Two years editing for English-speaking audiences.</dd></div>
-        <div><dt>What I do</dt><dd>Editing, motion graphics, B-roll, sound design and captions.</dd></div>
-        <div><dt>Tools</dt><dd>DaVinci Resolve, After Effects, Blender and AI video tools.</dd></div>
-        <div><dt>How it works</dt><dd>You send the footage. I send a complete first cut. You leave notes. I deliver the final file.</dd></div>
-      </dl>
+      <div class="bio">
+        <p>I'm Ronaldo, a remote video editor and motion designer. For the past two years I've edited videos for English-speaking audiences.</p>
+        <p>I edit documentaries for YouTube, both long-form and shorts. I handle the pacing, B-roll, motion graphics, sound design and captions. You send the footage, I send back a complete first cut, and we refine it from your notes.</p>
+      </div>
     </div>
   </section>
 
   <section class="contact" id="contact">
     <div class="wrap">
-      <h2>Need an editor?</h2>
-      <a class="mail" data-mail id="mail" href="#contact"></a>
-      <div class="acts">
-        <button class="btn" type="button" id="copyMail">Copy email</button>
-        <button class="btn line" type="button" id="copyDisc">Copy Discord</button>
-      </div>
-      <p class="disc" id="disc"></p>
+      <h2>Need a documentary editor?</h2>
+      <p class="ask">Send me a link to your channel and tell me about the video.</p>
+      <a class="btn" data-mail href="#contact">Email me</a>
+      <p class="ways"><a data-mail id="mail" href="#contact"></a><a id="x" target="_blank" rel="noopener"></a><span id="disc"></span></p>
     </div>
   </section>
 </main>
@@ -219,15 +199,18 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
    and /previews, all named after the id. short: true = vertical video.
    The ids are used in links already sent to clients: do not rename them.
    ===================================================================== */
-const CONTACT = { email: "rhonaldo202@gmail.com", discord: "ronaldo1964" };
+const CONTACT = { email: "rhonaldo202@gmail.com", x: "Rone_editor17", discord: "ronaldo1964" };
 
 const WORK = [
-  { id: "eleanor-neale", title: "Eleanor Neale", niche: "True crime", seconds: 243,
-    desc: "A case told on an evidence board, with route maps and labeled reenactments." },
-  { id: "patrick-boyle", title: "Patrick Boyle", niche: "Finance", seconds: 235,
-    desc: "Warren Buffett's coin-flip argument in black and gold, with 3D scenes and rolling numbers." },
-  { id: "lvt-money-macro", title: "Money & Macro", niche: "Economics", seconds: 173,
-    desc: "An economics explainer in paper collage, with miniature cities and data callouts." },
+  { id: "eleanor-neale", title: "The Sydney Loofe case", niche: "True crime", seconds: 243,
+    desc: "A case told on an evidence board, with route maps and labeled reenactments.",
+    own: "Eleanor Neale" },
+  { id: "patrick-boyle", title: "Buffett and the coin flip", niche: "Finance", seconds: 235,
+    desc: "Warren Buffett's coin-flip argument in black and gold, with 3D scenes and rolling numbers.",
+    own: "Patrick Boyle" },
+  { id: "lvt-money-macro", title: "The land value tax", niche: "Economics", seconds: 173,
+    desc: "An economics explainer in paper collage, with miniature cities and data callouts.",
+    own: "Money & Macro" },
   { id: "aioperon-vsl", title: "AiOperon", niche: "Sales video", seconds: 410,
     desc: "A full sales video for an AI company, with its product screens rebuilt as animation." },
   { id: "zodiac-cipher", title: "The Zodiac cipher", niche: "True crime", seconds: 52, short: true,
@@ -300,6 +283,7 @@ function play(i, start = true) {
     l.href = "https://creativecommons.org/licenses/by/3.0/"; l.target = "_blank"; l.rel = "noopener"; l.textContent = "CC BY";
     c.append("Original: ", a, ` by ${w.credit[1]}, `, l, ". Edited by me.");
   }
+  if (w.own) c.textContent = `Practice edit, made on my own. Footage and voice: ${w.own}. I'm not affiliated with the channel.`;
   vid.poster = `img/${w.id}.jpg`;
   vid.src = `videos/${w.id}.mp4`;
   if (!box.open) { box.showModal(); box.focus(); }
@@ -329,9 +313,9 @@ fromHash();
 /* ---------- Contact ---------- */
 $("#mail").textContent = CONTACT.email;
 document.querySelectorAll("[data-mail]").forEach(a => a.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Video editing for my channel")}`);
+$("#x").textContent = `X: @${CONTACT.x}`;
+$("#x").href = `https://x.com/${CONTACT.x}`;
 $("#disc").textContent = `Discord: ${CONTACT.discord}`;
-$("#copyMail").addEventListener("click", () => copy(CONTACT.email, "Email copied"));
-$("#copyDisc").addEventListener("click", () => copy(CONTACT.discord, "Discord username copied"));
 $("#year").textContent = new Date().getFullYear();
 </script>
 </body>

@@ -77,8 +77,10 @@ section { padding-top: clamp(56px, 7vw, 96px); }
 /* ---------- Contact ---------- */
 .contact { margin-top: clamp(64px, 8vw, 110px); background: var(--orange); padding: clamp(48px, 6vw, 84px) 0; }
 .contact .ask { margin: 16px 0 28px; font-size: clamp(18px, 1.7vw, 22px); font-weight: 600; line-height: 1.4; }
-.contact .ways { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 24px; font-weight: 600; }
-.contact .ways a { text-underline-offset: 4px; }
+.contact .ways { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact .ways .btn { gap: 10px; }
+.contact .ways svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.contact .said { min-height: 1.4em; margin-top: 16px; font-weight: 600; }
 footer { padding: 24px 0 32px; font-size: 14px; color: var(--soft); }
 
 /* ---------- Player ---------- */
@@ -114,6 +116,7 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
   dialog.tall #thBox { height: auto; max-height: 58dvh; width: 100%; }
   .info { padding: 16px 18px 18px; }
   .info .btn { padding: 0 13px; }
+  .contact .ways .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -168,8 +171,12 @@ dialog.tall #thBox { aspect-ratio: 9 / 16; height: min(82dvh, 800px); }
     <div class="wrap">
       <h2>Need a documentary editor?</h2>
       <p class="ask">Send me a link to your channel and tell me about the video.</p>
-      <a class="btn" data-mail href="#contact">Email me</a>
-      <p class="ways"><a data-mail id="mail" href="#contact"></a><a id="x" target="_blank" rel="noopener"></a><span id="disc"></span></p>
+      <div class="ways">
+        <a class="btn" data-mail id="mail" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v.6l-10 6.2L2 6.6V6a1 1 0 0 1 1-1Zm-1 4v9a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9l-10 6.2L2 9Z"/></svg>Email me</a>
+        <a class="btn line" id="x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.8 2.3h7l4.8 6.4 5.6-6.4Zm-1.2 17.9h1.9L6.9 4.2h-2L17 20.2Z"/></svg>Message me on X</a>
+        <button class="btn line" type="button" id="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 2.9l-.6 1.3a18.3 18.3 0 0 0-5.5 0l-.6-1.3A19.7 19.7 0 0 0 3.7 4.4C.5 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.3 12.3 0 0 1-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.800 10.500 8 10.500s2.200 1.100 2.200 2.400-1 2.400-2.200 2.400Zm8 0c-1.200 0-2.200-1.100-2.200-2.400s1-2.400 2.200-2.400 2.200 1.100 2.200 2.400-1 2.400-2.200 2.400Z"/></svg>Add me on Discord</button>
+      </div>
+      <p class="said" id="said" role="status"></p>
     </div>
   </section>
 </main>
@@ -311,11 +318,11 @@ addEventListener("hashchange", fromHash);
 fromHash();
 
 /* ---------- Contact ---------- */
-$("#mail").textContent = CONTACT.email;
+const said = (text, msg) => { const show = m => { $("#said").textContent = m; }; navigator.clipboard ? navigator.clipboard.writeText(text).then(() => show(msg + " copied: " + text), () => show(msg + ": " + text)) : show(msg + ": " + text); };
+$("#mail").addEventListener("click", () => said(CONTACT.email, "Email"));
 document.querySelectorAll("[data-mail]").forEach(a => a.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Video editing for my channel")}`);
-$("#x").textContent = `X: @${CONTACT.x}`;
 $("#x").href = `https://x.com/${CONTACT.x}`;
-$("#disc").textContent = `Discord: ${CONTACT.discord}`;
+$("#disc").addEventListener("click", () => said(CONTACT.discord, "Discord username"));
 $("#year").textContent = new Date().getFullYear();
 </script>
 </body>
